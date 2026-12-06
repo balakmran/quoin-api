@@ -233,10 +233,12 @@ Two things to check on those pages:
   checks that mention it.
 - **Editing `docs/project/*` directly.** Those are generated; your change will
   be overwritten on the next `just docb`. Edit the root source file.
-- **Configuring a Markdown extension inline.** Options belong in their
-  own `[project.markdown_extensions."<name>"]` table. Passing them as an
-  inline table inside `[project.markdown] extensions` silently disables
-  the extension — the build still says "No issues found".
+- **Adding Markdown extension config.** `zensical.toml` has none on
+  purpose: the site uses Zensical's default extensions. Any
+  `[project.markdown_extensions."<name>"]` table replaces that whole
+  default set (heading permalinks and code-line anchors disappear), so
+  list every extension you still need. The build still says "No issues
+  found" either way; diff a clean `site/` before and after.
 - **Grepping built HTML to check a page rendered.** Syntax highlighting
   splits text across `<span>` tags, so a literal you search for may never
   appear contiguously even though it is on the page. Search for a string

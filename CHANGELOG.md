@@ -22,6 +22,8 @@
 - **Security**: certifi 2026.11.20 (PYSEC-2026-4320) and dnspython
   2.9.2 (GHSA-vvf4-9x63-8xvv) in the lock. Run `uv lock
   --upgrade-package certifi --upgrade-package dnspython`.
+- **Docs**: `zensical.toml` drops its `[project.markdown]` section,
+  which Zensical never read; the site keeps the default extensions.
 - **Tooling**: uv 0.13.1 in the `Dockerfile` and every workflow, and
   `mock-oauth2-server` 6.1.1. Upgrade a local uv with `uv self update`.
 

@@ -141,19 +141,6 @@ link = "https://x.com/balakmran"
 icon = "fontawesome/brands/linkedin"
 link = "https://www.linkedin.com/in/balakmran"
 
-[project.markdown]
-extensions = [
-    "meta",
-    { "pymdownx.highlight" = { anchor_linenums = true } },
-    "pymdownx.superfences",
-    "pymdownx.inlinehilite",
-    "pymdownx.snippets",
-    "admonition",
-    "pymdownx.details",
-    { "pymdownx.tabbed" = { alternate_style = true } },
-    { "pymdownx.tasklist" = { custom_checkbox = true } },
-]
-
 [project.plugins.search]
 
 [project.plugins.social]
