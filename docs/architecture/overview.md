@@ -51,7 +51,7 @@ small.
 | [`schemas.py`](../api/core.md#schemas) | Shared core models: `ProblemDetail` and `ServicePrincipal` |
 | [`exception_handlers.py`](../api/core.md#exception-handlers) | Translates exceptions into RFC 9457 responses |
 | [`middlewares.py`](../api/core.md#middlewares) | The request pipeline: security headers, request ID, access log, trusted hosts, CORS, timeout, size limit |
-| [`security.py`](../api/core.md#security) | Token validation, `ServicePrincipal`, and `require_roles` |
+| [`security.py`](../api/core.md#security) | Token validation, caller resolution, and `require_roles` |
 | [`lifecycle.py`](../api/core.md#lifecycle) | In-flight tracking behind readiness and the shutdown drain |
 | [`telemetry.py`](../api/core.md#telemetry) | OpenTelemetry tracing and OTLP export |
 | [`pagination.py`](../api/core.md#pagination) | The `Page[T]` envelope and sort parsing |

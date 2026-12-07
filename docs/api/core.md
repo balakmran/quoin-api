@@ -77,6 +77,11 @@ the code it describes.
 ## Security
 
 ::: app.core.security
+    options:
+      filters: ["!^_", "!^ServicePrincipal$"]
+
+`ServicePrincipal` is documented under [Schemas](#schemas); this module
+re-exports it for routes.
 
 **Usage:** see the [Authentication guide](../guides/authentication.md).
 
