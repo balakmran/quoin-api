@@ -11,8 +11,8 @@
   with `copier copy` rather than a clone. Update-safe.
 - **Docker**: the base image is `python:3.14-slim` (current Debian,
   now trixie) and images are pinned by tag only, without digests.
-- **Dependencies**: FastAPI 0.165.1, SQLModel 0.0.50, SQLAlchemy 2.1,
-  OpenTelemetry 1.46.1 / instrumentors 0.67b1, ruff 0.17.6, ty 0.0.89,
+- **Dependencies**: FastAPI 0.165.2, SQLModel 0.0.50, SQLAlchemy 2.1,
+  OpenTelemetry 1.46.1 / instrumentors 0.67b1, ruff 0.17.6, ty 1.2.0,
   prek 0.6.0, zensical 0.1.5. SQLAlchemy is held below 2.2 until the
   OTel SQLAlchemy instrumentor supports it.
 - **Observability**: FastAPI's built-in telemetry is turned off;
@@ -24,7 +24,7 @@
   --upgrade-package certifi --upgrade-package dnspython`.
 - **Docs**: `zensical.toml` drops its `[project.markdown]` section,
   which Zensical never read; the site keeps the default extensions.
-- **Tooling**: uv 0.13.1 in the `Dockerfile` and every workflow, and
+- **Tooling**: uv 0.13.13 in the `Dockerfile` and every workflow, and
   `mock-oauth2-server` 6.1.1. Upgrade a local uv with `uv self update`.
 
 ## [1.0.0] - 2026-09-22
