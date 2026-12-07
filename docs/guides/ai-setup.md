@@ -43,7 +43,7 @@ the `api-` prefix keeps them from colliding with your own skills.
 
 | Hook | When | What it does |
 | :--- | :--- | :--- |
-| Quality gate | End of a turn with a dirty tree | Runs `just format && just lint && just typecheck`; a failure blocks the turn. Tests wait for push |
+| Quality gate | End of a turn with a dirty tree | Runs `just format && just lint && just typecheck && just arch`; a failure blocks the turn. Tests wait for push |
 | Config drift | End of a dirty turn | Warns when `app/core/config.py` changed but `.env.example` and `docs/guides/configuration.md` didn't |
 | Migration reminder | End of a dirty turn | Warns when a `models.py` changed but no migration was added |
 | `HTTPException` check | End of a dirty turn | Warns when a changed `service.py` or `repository.py` mentions `HTTPException` |
@@ -65,8 +65,8 @@ It matches `Bash` command text, so a command that only names one of
 these paths next to a redirect or interpreter is refused too. Reword the
 command rather than working around it.
 
-Outside Claude, `prek` runs ruff and `ty` on `git commit`, and the full
-test suite on `git push`.
+Outside Claude, `prek` runs ruff, `ty`, and `import-linter` on `git commit`,
+and the full test suite on `git push`.
 
 ## Plugins
 

@@ -20,7 +20,8 @@ changelog (step 2) has one carve-out, noted below.
 just check
 ```
 
-This runs format → lint → typecheck → tests **with coverage**. `just test`
+This runs format → lint → typecheck → arch → migration check → tests **with
+coverage**. `just test`
 auto-starts Postgres if it isn't running, so there's no separate `just db`
 step. The PR must not be opened until this is green.
 

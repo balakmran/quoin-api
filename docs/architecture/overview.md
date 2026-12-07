@@ -85,7 +85,9 @@ see a success for a transaction that later fails to commit.
 ### Feature Modules (`app/modules/`)
 
 Each module is a self-contained package with the same files, and each
-layer calls only the one below it:
+layer calls only the one below it. `just arch` (`import-linter`) enforces
+these boundaries, module independence, and HTTP/SQLAlchemy isolation on
+every check and commit:
 
 | Layer | Owns | Example |
 | :--- | :--- | :--- |

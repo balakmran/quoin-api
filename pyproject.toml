@@ -57,6 +57,7 @@ test = [
     "pyyaml>=6.0.3",
 ]
 tooling = [
+    "import-linter==2.17",
     "prek==0.6.0",
     "ruff==0.17.6",
     "ty==1.2.0",
@@ -120,3 +121,143 @@ extend-immutable-calls = [
 [tool.uv]
 required-version = ">=0.11.19"
 # exclude-newer = "7 days"
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Top-level architecture"
+type = "layers"
+layers = [
+    "app.main",
+    "app.api",
+    "app.modules",
+    "app.db | app.http",
+    "app.core",
+]
+ignore_imports = [
+    # Alembic discovers table metadata by importing models via app.db.base.
+    "app.db.base -> app.modules.*.models",
+    # JWKS fetches reuse the shared resilient HTTP client; app.core.security is
+    # protected below so no lower module can import it back and form a cycle.
+    "app.core.security -> app.http.client",
+]
+# A generated project that deletes the example user module before adding its
+# first table has no app.db.base -> app.modules.*.models import yet.
+unmatched_ignore_imports_alerting = "none"
+broken_contract_guidance = """
+Dependencies must flow downward: main -> api -> modules -> db | http -> core.
+Put shared primitives in app.core; keep DB and outbound HTTP in app.db/app.http.
+"""
+
+[[tool.importlinter.contracts]]
+name = "Feature module layers"
+type = "layers"
+containers = ["app.modules.*"]
+layers = [
+    "routes",
+    "(service)",
+    "(repository)",
+    "(models) | (schemas) | (exceptions)",
+]
+broken_contract_guidance = """
+Within a feature module, imports must flow downward:
+routes -> service -> repository -> models | schemas | exceptions.
+Keep models, schemas, and exceptions independent of one another.
+"""
+
+[[tool.importlinter.contracts]]
+name = "Feature modules are independent"
+type = "independence"
+modules = ["app.modules.*"]
+broken_contract_guidance = """
+Feature modules under app/modules/ must not import each other.
+Extract shared primitives to app/core/ rather than coupling modules directly.
+"""
+
+[[tool.importlinter.contracts]]
+name = "Core infrastructure has no circular imports"
+type = "acyclic_siblings"
+ancestors = ["app.core"]
+broken_contract_guidance = """
+Break the cycle between app/core/ modules by moving shared primitives into a
+lower-level core module (such as config, exceptions, or schemas).
+"""
+
+[[tool.importlinter.contracts]]
+name = "Only routes import security dependencies"
+type = "protected"
+protected_modules = ["app.core.security"]
+allowed_importers = ["app.modules.*.routes"]
+broken_contract_guidance = """
+Keep JWT validation and require_roles() in routes.py. Pass resolved caller
+identity into services instead of importing app.core.security there.
+"""
+
+[[tool.importlinter.contracts]]
+name = "Alembic model registry stays out of runtime code"
+type = "forbidden"
+source_modules = [
+    "app.main",
+    "app.api",
+    "app.modules",
+    "app.core",
+    "app.http",
+    "app.db.session",
+]
+forbidden_modules = ["app.db.base"]
+broken_contract_guidance = """
+app.db.base only registers models for Alembic and test schema resets.
+Import SQLModel from sqlmodel, or import a model from its own module.
+"""
+
+[[tool.importlinter.contracts]]
+name = "API entrypoints only import module packages"
+type = "forbidden"
+source_modules = [
+    "app.main",
+    "app.api",
+]
+forbidden_modules = ["app.modules.*.*"]
+allow_indirect_imports = true
+broken_contract_guidance = """
+Mount routers via the module entrypoint (from app.modules.<name> import router)
+in app/api.py instead of importing module internals directly.
+"""
+
+[[tool.importlinter.contracts]]
+name = "Non-route layers stay HTTP-agnostic"
+type = "forbidden"
+source_modules = [
+    "app.modules.*.service",
+    "app.modules.*.repository",
+    "app.modules.*.models",
+    "app.modules.*.schemas",
+    "app.modules.*.exceptions",
+]
+forbidden_modules = [
+    "fastapi",
+    "starlette",
+]
+allow_indirect_imports = true
+broken_contract_guidance = """
+Do not import FastAPI/Starlette (or raise HTTPException) outside routes.py.
+Raise a domain exception from app.core.exceptions or module exceptions.py.
+"""
+
+[[tool.importlinter.contracts]]
+name = "Only repositories and models import SQLAlchemy"
+type = "forbidden"
+source_modules = [
+    "app.modules.*.routes",
+    "app.modules.*.service",
+    "app.modules.*.schemas",
+    "app.modules.*.exceptions",
+]
+forbidden_modules = ["sqlalchemy"]
+allow_indirect_imports = true
+broken_contract_guidance = """
+Keep SQLAlchemy queries in repository.py (or app.db.session for shared DB
+helpers) and table definitions in models.py.
+"""

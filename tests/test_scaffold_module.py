@@ -1,3 +1,6 @@
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,6 +11,8 @@ from scripts.scaffold_module import (
     scaffold_module,
     validate_module_name,
 )
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _write_api(path: Path) -> None:
@@ -189,3 +194,25 @@ def test_route_collection_name_pluralizes_last_segment(
 def test_class_name_pascal_cases_module(module: str, expected: str) -> None:
     """Class prefixes are the PascalCase form of the module name."""
     assert class_name(module) == expected
+
+
+def test_scaffold_module_satisfies_import_linter(tmp_path: Path) -> None:
+    """A freshly scaffolded module passes every architectural contract."""
+    shutil.copytree(
+        ROOT / "app",
+        tmp_path / "app",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    shutil.copy2(ROOT / "pyproject.toml", tmp_path / "pyproject.toml")
+
+    scaffold_module(root=tmp_path, module="order_item")
+
+    lint_imports = Path(sys.executable).parent / "lint-imports"
+    result = subprocess.run(
+        [str(lint_imports), "--no-logo", "--no-cache"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

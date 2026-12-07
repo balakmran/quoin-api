@@ -29,7 +29,7 @@ SETUP_TEMPLATE = ROOT / "scripts" / "copier_setup.py.jinja"
 COPIER_CONFIG = ROOT / "copier.yml"
 
 # Tool caches written into the tree while the tests run; not source.
-CACHE_DIRS = {".ruff_cache", "__pycache__"}
+CACHE_DIRS = {".import_linter_cache", ".ruff_cache", "__pycache__"}
 
 # The post-generation steps that shape the shipped tree. format_sources()
 # is left out: the lint test below runs the same passes itself.
