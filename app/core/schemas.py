@@ -7,9 +7,9 @@ extension carrying per-field validation failures and is omitted on every
 status but 422.
 
 ``ServicePrincipal`` is the resolved caller identity built from a
-validated JWT. It lives here — not only in ``app.core.security`` — so
-services can accept ``caller: ServicePrincipal`` without importing
-FastAPI auth dependencies.
+validated JWT. It is defined here rather than in ``app.core.security``
+so services can accept ``caller: ServicePrincipal`` without importing
+FastAPI auth dependencies; the security module re-exports it for routes.
 """
 
 from typing import Any

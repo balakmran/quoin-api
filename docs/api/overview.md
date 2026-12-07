@@ -16,13 +16,14 @@ by all feature modules:
 - **[Metadata](core.md#metadata)** — App name, version, OpenAPI info
 - **[Logging](core.md#logging)** — Structured logging setup
 - **[Exceptions](core.md#exceptions)** — Domain exception classes
-- **[Schemas](core.md#schemas)** — The `ProblemDetail` error body
+- **[Schemas](core.md#schemas)** — The `ProblemDetail` error body and
+  the `ServicePrincipal` caller identity
 - **[Exception Handlers](core.md#exception-handlers)** — Global error
   handling
 - **[Middlewares](core.md#middlewares)** — Security headers, request
   ID, CORS, timeouts, and size limits
-- **[Security](core.md#security)** — Token validation, `ServicePrincipal`,
-  and `require_roles`
+- **[Security](core.md#security)** — Token validation and
+  `require_roles`
 - **[Lifecycle](core.md#lifecycle)** — In-flight tracking and the
   shutdown drain
 - **[Telemetry](core.md#telemetry)** — OpenTelemetry tracing

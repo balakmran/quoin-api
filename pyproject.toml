@@ -247,7 +247,7 @@ Raise a domain exception from app.core.exceptions or module exceptions.py.
 """
 
 [[tool.importlinter.contracts]]
-name = "Only repositories and models import SQLAlchemy"
+name = "Feature modules keep SQLAlchemy in repositories and models"
 type = "forbidden"
 source_modules = [
     "app.modules.*.routes",
