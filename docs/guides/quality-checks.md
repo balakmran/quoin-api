@@ -95,12 +95,19 @@ nothing. It runs weekly instead; see
 `just arch` runs `import-linter` against the contracts in `pyproject.toml`:
 
 - **Top-level flow** — `main → api → modules → db | http → core`, with
-  `app.core` acyclic and `app.core.security` imported only by routes.
+  `app.core` acyclic, `app.core.security` imported only by `routes.py`
+  (services import `ServicePrincipal` from `app.core.schemas`), `app.db.base`
+  kept out of runtime `app/` code, and `app.main`/`app.api` importing only
+  module packages.
 - **Module layers** — `routes → service → repository → models | schemas |
   exceptions` inside every `app/modules/*` package, and sibling modules stay
   independent.
-- **Framework boundaries** — non-route module layers cannot import FastAPI or
-  Starlette, and only repositories and models import SQLAlchemy directly.
+- **Framework boundaries (direct imports on standard module files)** —
+  `fastapi` and `starlette` are forbidden in `service`, `repository`,
+  `models`, `schemas`, and `exceptions`; `sqlalchemy` is forbidden in
+  `routes`, `service`, `schemas`, and `exceptions`; `sqlmodel` is forbidden
+  in `routes`, `service`, and `exceptions` (`schemas` may subclass
+  `SQLModel`).
 
 Each contract prints remediation guidance when broken. Fix the import edge
 rather than adding `ignore_imports`; `app/db/base.py` (Alembic discovery) and

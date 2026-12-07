@@ -207,9 +207,12 @@ def test_scaffold_module_satisfies_import_linter(tmp_path: Path) -> None:
 
     scaffold_module(root=tmp_path, module="order_item")
 
-    lint_imports = Path(sys.executable).parent / "lint-imports"
+    lint_imports = shutil.which(
+        "lint-imports", path=str(Path(sys.executable).parent)
+    )
+    assert lint_imports is not None
     result = subprocess.run(
-        [str(lint_imports), "--no-logo", "--no-cache"],
+        [lint_imports, "--no-logo", "--no-cache"],
         cwd=tmp_path,
         capture_output=True,
         text=True,

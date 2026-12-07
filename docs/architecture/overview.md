@@ -48,7 +48,7 @@ small.
 | [`metadata.py`](../api/core.md#metadata) | App name, version, and OpenAPI descriptions |
 | [`logging.py`](../api/core.md#logging) | Structlog pipeline; JSON in production, console elsewhere |
 | [`exceptions.py`](../api/core.md#exceptions) | The `QuoinError` hierarchy every layer raises |
-| [`schemas.py`](../api/core.md#schemas) | The `ProblemDetail` body errors render into |
+| [`schemas.py`](../api/core.md#schemas) | Shared core models: `ProblemDetail` and `ServicePrincipal` |
 | [`exception_handlers.py`](../api/core.md#exception-handlers) | Translates exceptions into RFC 9457 responses |
 | [`middlewares.py`](../api/core.md#middlewares) | The request pipeline: security headers, request ID, access log, trusted hosts, CORS, timeout, size limit |
 | [`security.py`](../api/core.md#security) | Token validation, `ServicePrincipal`, and `require_roles` |

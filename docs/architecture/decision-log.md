@@ -261,10 +261,13 @@ just typecheck  # uv run ty check
   every scaffolded module automatically with zero config edits, keeping
   `pyproject.toml` free of per-module merge conflicts on `copier update`.
 - **Per-layer external bans** — `include_external_packages = true` forbids
-  `fastapi`/`starlette` outside routes and `sqlalchemy` outside repositories
-  and models.
-- **Transitive checking** — evaluates indirect import chains and supports
-  `acyclic_siblings`, `protected`, and `broken_contract_guidance`.
+  direct `fastapi`/`starlette` imports in module `service`, `repository`,
+  `models`, `schemas`, and `exceptions`, direct `sqlalchemy` in `routes`,
+  `service`, `schemas`, and `exceptions`, and direct `sqlmodel` in `routes`,
+  `service`, and `exceptions`.
+- **Transitive checking** — evaluates indirect import chains on a Rust graph
+  engine (`grimp`) and supports `acyclic_siblings`, `protected`, and
+  `broken_contract_guidance`.
 - **Single config** — contracts live in `pyproject.toml` with no separate
   root file.
 
@@ -277,8 +280,8 @@ just arch  # uv run lint-imports --no-logo
 **Trade-offs:**
 
 - **Pro:** Zero per-module boilerplate when running `just new <module>`
-- **Pro:** Mature 2.x release line with clear failure diagnostics
-- **Con:** Python-based rather than Rust (still sub-second at API scale)
+- **Pro:** Mature 2.x release line backed by a fast Rust graph engine
+- **Con:** Contracts are authored manually rather than auto-discovered
 - **Con:** Enforces module-level boundaries rather than symbol-level exports
 
 ---

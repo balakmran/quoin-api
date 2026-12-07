@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from fastapi import FastAPI
 from httpx2 import ASGITransport, AsyncClient
+from sqlalchemy.sql.elements import TextClause
 from sqlmodel import select
 from starlette.types import Message, Receive, Scope, Send
 
@@ -152,3 +153,6 @@ async def test_check_db_connection() -> None:
     mock_session = AsyncMock()
     await check_db_connection(mock_session)
     mock_session.exec.assert_awaited_once()
+    stmt = mock_session.exec.await_args.args[0]
+    assert isinstance(stmt, TextClause)
+    assert stmt.text == "SELECT 1"

@@ -191,8 +191,8 @@ type = "protected"
 protected_modules = ["app.core.security"]
 allowed_importers = ["app.modules.*.routes"]
 broken_contract_guidance = """
-Keep JWT validation and require_roles() in routes.py. Pass resolved caller
-identity into services instead of importing app.core.security there.
+Keep JWT validation and require_roles() in routes.py. When a service needs the
+caller identity, import ServicePrincipal from app.core.schemas instead.
 """
 
 [[tool.importlinter.contracts]]
@@ -260,4 +260,19 @@ allow_indirect_imports = true
 broken_contract_guidance = """
 Keep SQLAlchemy queries in repository.py (or app.db.session for shared DB
 helpers) and table definitions in models.py.
+"""
+
+[[tool.importlinter.contracts]]
+name = "Routes, services, and exceptions do not import SQLModel"
+type = "forbidden"
+source_modules = [
+    "app.modules.*.routes",
+    "app.modules.*.service",
+    "app.modules.*.exceptions",
+]
+forbidden_modules = ["sqlmodel"]
+allow_indirect_imports = true
+broken_contract_guidance = """
+SQLModel re-exports SQLAlchemy query helpers (select, text, func). Keep query
+code in repository.py (or app.db.session) and table models in models.py.
 """

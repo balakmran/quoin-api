@@ -4,9 +4,13 @@
 
 ### Added
 
-- **Quality**: `import-linter` (`just arch`) enforces layer, module, and
-  HTTP/SQLAlchemy boundaries in `just check` and `prek`. Move any direct
-  `sqlalchemy` imports out of routes and `fastapi` out of services/repos.
+- **Quality**: `import-linter` (`just arch`) enforces top-level and module
+  layer boundaries in `just check` and `prek`. **Action required:** fix
+  upward/cross-module imports, import `ServicePrincipal` from
+  `app.core.schemas` outside routes, keep `app.db.base` out of runtime code,
+  and remove direct `fastapi`/`starlette` outside routes or
+  `sqlalchemy`/`sqlmodel` in routes/services/exceptions (see
+  `docs/guides/quality-checks.md`).
 
 ### Changed
 

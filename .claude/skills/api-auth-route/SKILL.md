@@ -33,7 +33,7 @@ async def create_thing(
 Three things to notice:
 
 1. **`require_roles("things.write")`** is the only thing that protects the route. No middleware, no decorator, no class-based auth — it's all explicit per route.
-2. **`caller: ServicePrincipal`** is the resolved identity (`subject`, `roles`, `claims`). Pass it to the service if business logic needs to know *who* is acting (e.g. to record `created_by`). If the service doesn't need it, you can drop the `caller` parameter — `require_roles` still runs as a side-effect dependency, but it's clearer to keep it visible.
+2. **`caller: ServicePrincipal`** is the resolved identity (`subject`, `roles`, `claims`). Pass it to the service if business logic needs to know *who* is acting (e.g. to record `created_by`); in `service.py`, import `ServicePrincipal` from `app.core.schemas` (since `app.core.security` is restricted to `routes.py`). If the service doesn't need it, you can drop the `caller` parameter — `require_roles` still runs as a side-effect dependency, but it's clearer to keep it visible.
 3. **`Annotated[X, Depends(...)]`** is the project's chosen syntax — match it for consistency with the user module.
 
 ## Choosing the role string

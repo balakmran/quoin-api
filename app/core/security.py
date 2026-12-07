@@ -16,10 +16,10 @@ import structlog
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.algorithms import ECAlgorithm, RSAAlgorithm
-from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
+from app.core.schemas import ServicePrincipal
 from app.http.client import ResilientHTTPClient, get_http_client
 
 logger = structlog.get_logger(__name__)
@@ -290,27 +290,6 @@ def extract_roles(claims: dict[str, Any]) -> list[str]:
     if isinstance(raw, list):
         return [str(r) for r in raw]
     return []
-
-
-# ---------------------------------------------------------------------------
-# ServicePrincipal
-# ---------------------------------------------------------------------------
-
-
-class ServicePrincipal(BaseModel):
-    """Resolved identity of an authenticated calling service.
-
-    Attributes:
-        subject: The ``sub`` claim — stable service identifier.
-        roles: Normalized app roles from the token.
-        claims: Full decoded JWT payload for advanced use.
-    """
-
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
-    subject: str
-    roles: list[str] = Field(default_factory=list)
-    claims: dict[str, Any] = Field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------
