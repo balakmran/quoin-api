@@ -24,7 +24,7 @@
   --upgrade-package certifi --upgrade-package dnspython`.
 - **Docs**: `zensical.toml` drops its `[project.markdown]` section,
   which Zensical never read; the site keeps the default extensions.
-- **Tooling**: uv 0.13.1 in the `Dockerfile` and every workflow, and
+- **Tooling**: uv 0.13.13 in the `Dockerfile` and every workflow, and
   `mock-oauth2-server` 6.1.1. Upgrade a local uv with `uv self update`.
 
 ## [1.0.0] - 2026-09-22
