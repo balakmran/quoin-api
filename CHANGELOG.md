@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Quality**: `import-linter` (`just arch`) enforces top-level and module
+  layer boundaries in `just check` and `prek`. **Action required:** fix
+  upward/cross-module imports, import `ServicePrincipal` from
+  `app.core.schemas` outside routes, keep `app.db.base` out of runtime code,
+  and remove direct `fastapi`/`starlette` outside routes or
+  `sqlalchemy`/`sqlmodel` in routes/services/exceptions (see
+  `docs/guides/quality-checks.md`).
+
 ### Changed
 
 - **Docs**: the long guides are trimmed to what's specific to this
@@ -25,7 +35,7 @@
 - **Docs**: `zensical.toml` drops its `[project.markdown]` section,
   which Zensical never read; the site keeps the default extensions.
 - **Tooling**: uv 0.13.13 in the `Dockerfile` and every workflow, and
-  `mock-oauth2-server` 6.1.1. Upgrade a local uv with `uv self update`.
+  `mock-oauth2-server` 8.0.0. Upgrade a local uv with `uv self update`.
 
 ## [1.0.0] - 2026-09-22
 

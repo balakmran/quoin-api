@@ -34,6 +34,7 @@ clean:
     @find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true
     @find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
     @find . -type d -name ".ruff_cache" -exec rm -rf {} + 2>/dev/null || true
+    @find . -type d -name ".import_linter_cache" -exec rm -rf {} + 2>/dev/null || true
     @find . -type d -name "htmlcov" -exec rm -rf {} + 2>/dev/null || true
     @find . -type d -name "site" -exec rm -rf {} + 2>/dev/null || true
     @find . -type d -name ".cache" -exec rm -rf {} + 2>/dev/null || true
@@ -156,6 +157,10 @@ format:
 typecheck:
     @uv run ty check
 
+# Check architectural layer boundaries
+arch:
+    @uv run lint-imports --no-logo
+
 # Run tests with coverage (auto-starts the DB if needed)
 test: _db-check
     @uv run pytest -q --cov=app --cov-report=html --cov-report=term:skip-covered --tb=line tests/
@@ -174,6 +179,10 @@ check:
     @echo "Running type checker..."
     @echo "-----------------------------"
     @just typecheck
+    @echo ""
+    @echo "Checking architectural layers..."
+    @echo "-----------------------------"
+    @just arch
     @echo ""
     @echo "Checking for missing migrations..."
     @echo "-----------------------------"

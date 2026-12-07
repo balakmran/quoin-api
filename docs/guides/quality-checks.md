@@ -11,6 +11,7 @@ green pull request.
 | Format | `just format` | Never; Ruff rewrites files in place |
 | Lint | `just lint` | Ruff finds a violation (unused import, undefined name, ...) |
 | Typecheck | `just typecheck` | `ty` finds a type error or a missing annotation |
+| Architecture | `just arch` | `import-linter` finds a layer or boundary violation |
 | Migration check | `just migrate-check` | A model has drifted from what the migrations build |
 | Test | `just test` | A test fails, or coverage drops below 100% |
 
@@ -29,7 +30,7 @@ no formatter reflows.
 
 | Hook | Runs | Why there |
 | :--- | :--- | :--- |
-| **pre-commit** | ruff format, ruff check, `ty` on changed files | Fast enough for every commit |
+| **pre-commit** | ruff format, ruff check, `ty`, `import-linter` | Fast enough for every commit |
 | **pre-push** | the full pytest suite | Too slow per commit; stops breakage before the remote |
 
 !!! warning "The pre-push hook needs Postgres"
@@ -88,6 +89,29 @@ nothing. It runs weekly instead; see
 
 - A function can return `None`: add `| None` to its return type.
 - A bare `list` or `dict`: add type parameters, such as `list[User]`.
+
+### Broken Architecture Contract
+
+`just arch` runs `import-linter` against the contracts in `pyproject.toml`:
+
+- **Top-level flow** — `main → api → modules → db | http → core`, with
+  `app.core` acyclic, `app.core.security` imported only by `routes.py`
+  (services import `ServicePrincipal` from `app.core.schemas`), `app.db.base`
+  kept out of runtime `app/` code, and `app.main`/`app.api` importing only
+  module packages.
+- **Module layers** — `routes → service → repository → models | schemas |
+  exceptions` inside every `app/modules/*` package, and sibling modules stay
+  independent.
+- **Framework boundaries (direct imports on standard module files)** —
+  `fastapi` and `starlette` are forbidden in `service`, `repository`,
+  `models`, `schemas`, and `exceptions`; `sqlalchemy` is forbidden in
+  `routes`, `service`, `schemas`, and `exceptions`; `sqlmodel` is forbidden
+  in `routes`, `service`, and `exceptions` (`schemas` may subclass
+  `SQLModel`).
+
+Each contract prints remediation guidance when broken. Fix the import edge
+rather than adding `ignore_imports`; `app/db/base.py` (Alembic discovery) and
+`app/core/security.py` (JWKS fetches) are the only deliberate exceptions.
 
 ### Coverage Below Threshold
 

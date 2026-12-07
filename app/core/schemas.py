@@ -1,16 +1,20 @@
-"""The response body every error is rendered into.
+"""Shared core data shapes used across layers.
 
 ``ProblemDetail`` is the RFC 9457 document the exception handlers return
 for every failure, so a client parses one shape whether it met a
-validation error, a 404, or an uncaught 500.
+validation error, a 404, or an uncaught 500. ``errors`` is an RFC 9457
+extension carrying per-field validation failures and is omitted on every
+status but 422.
 
-``errors`` is an RFC 9457 extension carrying per-field validation
-failures. It is omitted on every status but 422.
+``ServicePrincipal`` is the resolved caller identity built from a
+validated JWT. It lives here — not only in ``app.core.security`` — so
+services can accept ``caller: ServicePrincipal`` without importing
+FastAPI auth dependencies.
 """
 
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProblemDetail(BaseModel):
@@ -37,3 +41,19 @@ class ProblemDetail(BaseModel):
             "Only present on 422 responses."
         ),
     )
+
+
+class ServicePrincipal(BaseModel):
+    """Resolved identity of an authenticated calling service.
+
+    Attributes:
+        subject: The ``sub`` claim — stable service identifier.
+        roles: Normalized app roles from the token.
+        claims: Full decoded JWT payload for advanced use.
+    """
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    subject: str
+    roles: list[str] = Field(default_factory=list)
+    claims: dict[str, Any] = Field(default_factory=dict)

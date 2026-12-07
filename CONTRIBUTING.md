@@ -97,7 +97,7 @@ commands.
 | `just up`                | Start all Docker containers (API, DB, mock OAuth)         |
 | `just down`              | Stop and remove all Docker containers                     |
 | `just logs`              | Tail live logs from the API container                     |
-| `just check`             | Run all quality checks (format, lint, typecheck, migration check, test) |
+| `just check`             | Run all quality checks (format, lint, typecheck, arch, migration check, test) |
 | `just clean`             | Remove build artifacts and cache directories              |
 | `just pi`                | Install pre-commit hooks (`prek install`)                 |
 | `just pr`                | Run pre-commit hooks on all files (`prek run`)            |

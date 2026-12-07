@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from fastapi import FastAPI
 from httpx2 import ASGITransport, AsyncClient
+from sqlalchemy.sql.elements import TextClause
 from sqlmodel import select
 from starlette.types import Message, Receive, Scope, Send
 
@@ -10,6 +11,7 @@ from app.core.config import settings
 from app.core.exceptions import InternalServerError
 from app.db.session import (
     SessionDep,
+    check_db_connection,
     create_db_engine,
     create_session_factory,
     get_session,
@@ -143,3 +145,14 @@ async def test_session_dep_commits_before_response_is_sent() -> None:
 
     assert response.status_code == 200  # noqa: PLR2004
     assert events == ["handler", "commit", "response-start"]
+
+
+@pytest.mark.asyncio
+async def test_check_db_connection() -> None:
+    """check_db_connection executes a lightweight SELECT 1 probe."""
+    mock_session = AsyncMock()
+    await check_db_connection(mock_session)
+    mock_session.exec.assert_awaited_once()
+    stmt = mock_session.exec.await_args.args[0]
+    assert isinstance(stmt, TextClause)
+    assert stmt.text == "SELECT 1"

@@ -139,7 +139,7 @@ Coverage must reach **100%** — `just check` fails below it. Cover the happy pa
 just check
 ```
 
-This runs format → lint → typecheck → test; the task is done when it is green.
+This runs format → lint → typecheck → arch → migration check → test; the task is done when it is green.
 
 ## When something doesn't fit the template
 

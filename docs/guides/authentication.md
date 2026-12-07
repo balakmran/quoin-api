@@ -13,7 +13,10 @@ changes apply to authorization servers, not to an API like this one.
 
 `ServicePrincipal` is the resolved identity of an authenticated calling
 service — not a human user. It is built from validated JWT claims and
-injected into every protected route by `require_roles()`.
+injected into every protected route by `require_roles()`. It lives in
+`app.core.schemas` (and is re-exported from `app.core.security`), so
+services that accept `caller: ServicePrincipal` can import it from
+`app.core.schemas` without importing HTTP auth dependencies.
 
 ```python
 class ServicePrincipal(BaseModel):

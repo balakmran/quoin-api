@@ -29,7 +29,7 @@ Request flow: **route → `require_roles` → service → repository → SQLMode
 
 - `just dev` — DB + OAuth + migrations + dev server
 - `just db` — start Postgres only (`just test`/`just check` auto-start it)
-- `just check` — format → lint → typecheck → migration check → test
+- `just check` — format → lint → typecheck → arch → migration check → test
 - `just migrate-gen "<msg>"` / `just migrate-up` / `just migrate-down`
 - `just new <module>` — scaffold a DDD module skeleton
 - `just token` — mint a signed JWT against the local mock OAuth
@@ -43,7 +43,7 @@ Single test: `uv run pytest tests/modules/user/test_routes.py::test_create_user 
 
 These apply on every change. Workflow-specific rules live in skills and `docs/guides/`.
 
-- **Run `just check` after every code change.** Format, lint, typecheck, migration check, and tests must all pass before you end a turn.
+- **Run `just check` after every code change.** Format, lint, typecheck, arch, migration check, and tests must all pass before you end a turn.
 - **100% type hints.** Use blanket `# type: ignore` — never `# type: ignore[arg-type]` or other MyPy-style tags. The project uses `ty` (Pyright), which rejects unrecognized tag names.
 - **FastAPI exception handlers** registered via `app.add_exception_handler` must type the `exc` parameter as `Any` (Pyright requirement).
 - **80-char line limit** for Python and Markdown. Tables and code blocks are exempt. The formatter wraps code at 80, but ruff's E501 only fires past 100 (`[tool.ruff.lint.pycodestyle]`). Still write to 80.
@@ -86,8 +86,8 @@ This repo enforces quality at five points — assume they exist when reasoning a
 
 - **Before every edit** — a `PreToolUse` hook (`.claude/hooks/block-sensitive.sh`) refuses Edit/Write, and Bash commands that look like writes, to files that must not be hand-edited: `.env` credential files (`.env.example` and `.env.test` are fine), `uv.lock`, applied `alembic/versions/` migrations, and the `docs/project/` pages `just docb` syncs. The Bash arm matches command text, so a command that merely names one of those paths next to an interpreter or redirect is refused too; reword the command rather than working around the guard.
 - **After every edit** — a `PostToolUse` hook runs `ruff format` on an edited `.py` file. Re-read before an edit that targets lines it may have reformatted. `ruff format` also formats Python code blocks inside Markdown, so a `.md` sample gets reformatted too. Guard a block it must not touch with `<!-- fmt: off -->` / `<!-- fmt: on -->`.
-- **End of every Claude turn** — a `Stop` hook runs `just format && just lint && just typecheck` whenever the working tree is dirty. Failures block the turn until fixed. Tests are deliberately excluded here (too slow per turn). Three further **advisory** `Stop` hooks warn without blocking: when `app/core/config.py` changed but `.env.example` / `docs/guides/configuration.md` didn't; when a `models.py` changed but no new `alembic/versions/` script was added; and when a changed `service.py` or `repository.py` references `HTTPException`.
-- **`git commit`** — `prek` runs ruff format, ruff check, and `ty` on changed files (configured in `prek.toml`).
+- **End of every Claude turn** — a `Stop` hook runs `just format && just lint && just typecheck && just arch` whenever the working tree is dirty. Failures block the turn until fixed. Tests are deliberately excluded here (too slow per turn). Three further **advisory** `Stop` hooks warn without blocking: when `app/core/config.py` changed but `.env.example` / `docs/guides/configuration.md` didn't; when a `models.py` changed but no new `alembic/versions/` script was added; and when a changed `service.py` or `repository.py` references `HTTPException`.
+- **`git commit`** — `prek` runs ruff format, ruff check, `ty`, and `import-linter` on changed files (configured in `prek.toml`).
 - **`git push`** — `prek` runs the full pytest suite. **Postgres must be running** (`just db`) or the push aborts. Use `git push --no-verify` only in emergencies; it defeats the gate.
 
 `just setup` installs both commit and pre-push hooks for new clones.

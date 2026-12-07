@@ -25,13 +25,15 @@ and in the repository:
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
 from fastapi import Query
 from pydantic import BaseModel, Field
-from sqlalchemy import UnaryExpression
 
 from app.core.exceptions import BadRequestError
+
+if TYPE_CHECKING:
+    from sqlalchemy import UnaryExpression
 
 #: Default number of rows returned when the client omits ``limit``.
 DEFAULT_LIMIT = 100

@@ -21,6 +21,7 @@ from collections.abc import AsyncGenerator
 from typing import Annotated
 
 from fastapi import Depends, Request
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     async_sessionmaker,
@@ -105,3 +106,15 @@ async def get_session(
 # ever will, if it fails. Depend on ``SessionDep`` rather than
 # ``Depends(get_session)`` so that decision lives in one place.
 SessionDep = Annotated[AsyncSession, Depends(get_session, scope="function")]
+
+
+async def check_db_connection(session: AsyncSession) -> None:
+    """Verify the database is reachable with a lightweight probe.
+
+    Kept in the DB layer so readiness routes stay free of raw SQLAlchemy
+    queries.
+
+    Args:
+        session: The active async session for the current request.
+    """
+    await session.exec(text("SELECT 1"))  # type: ignore

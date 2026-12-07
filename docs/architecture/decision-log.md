@@ -249,6 +249,44 @@ just typecheck  # uv run ty check
 ---
 
 
+### Import Linter (Architectural Boundaries)
+
+**Chosen:** import-linter
+
+**Alternatives Considered:** Tach, manual code review
+
+**Rationale:**
+
+- **Wildcard contracts** — `app.modules.*` containers and module rules cover
+  every scaffolded module automatically with zero config edits, keeping
+  `pyproject.toml` free of per-module merge conflicts on `copier update`.
+- **Per-layer external bans** — `include_external_packages = true` forbids
+  direct `fastapi`/`starlette` imports in module `service`, `repository`,
+  `models`, `schemas`, and `exceptions`, direct `sqlalchemy` in `routes`,
+  `service`, `schemas`, and `exceptions`, and direct `sqlmodel` in `routes`,
+  `service`, and `exceptions`.
+- **Transitive checking** — evaluates indirect import chains on a Rust graph
+  engine (`grimp`) and supports `acyclic_siblings`, `protected`, and
+  `broken_contract_guidance`.
+- **Single config** — contracts live in `pyproject.toml` with no separate
+  root file.
+
+**Usage:**
+
+```bash
+just arch  # uv run lint-imports --no-logo
+```
+
+**Trade-offs:**
+
+- **Pro:** Zero per-module boilerplate when running `just new <module>`
+- **Pro:** Mature 2.x release line backed by a fast Rust graph engine
+- **Con:** Contracts are authored manually rather than auto-discovered
+- **Con:** Enforces module-level boundaries rather than symbol-level exports
+
+---
+
+
 ### Pytest (Testing Framework)
 
 **Chosen:** Pytest
@@ -306,7 +344,8 @@ repo = "local"
 hooks = [
     { id = "ruff-check", name = "ruff check", entry = "uv run ruff check", language = "system", types = ["python"], args = ["--fix"] },
     { id = "ruff-format", name = "ruff format", entry = "uv run ruff format", language = "system", types = ["python"] },
-    { id = "ty", name = "ty", entry = "uv run ty check", language = "system", types = ["python"], pass_filenames = false }
+    { id = "ty", name = "ty", entry = "uv run ty check", language = "system", types = ["python"], pass_filenames = false },
+    { id = "import-linter", name = "import-linter", entry = "uv run lint-imports --no-logo", language = "system", types = ["python"], pass_filenames = false }
 ]
 ```
 
@@ -345,6 +384,7 @@ check:
     just format
     just lint
     just typecheck
+    just arch
     just test
 ```
 
